@@ -130,15 +130,16 @@ views (Streamlit) → services → repositories/queries → PostgreSQL (schema f
   posteriores fora; DA10). Mudança nessa regra afeta os dois — e também o
   Painel de Indicadores, que usa a mesma CTE.
 - Endividamento — `views/relatorio_endividamento.py` +
-  `services/relatorio_endividamento.py` (UC10, RN29/RN30): quatro modalidades
-  (Financiamentos pela `CTE_POSICAO_DATA_BASE`; Compra Santo Anjo e Tributário
-  de `outros_pagamentos`; Consórcios de `consorcio_pago` + última competência
+  `services/relatorio_endividamento.py` (UC10, RN29/RN30): cinco modalidades
+  (Financiamentos pela `CTE_POSICAO_DATA_BASE`; Compra Santo Anjo, Compra JBL e
+  Tributário de `outros_pagamentos`; Consórcios de `consorcio_pago` + última competência
   de `consorcio_a_pagar`) num trecho comum `CTE_MOVIMENTOS_ENDIVIDAMENTO`, usado
   pelo relatório (`SELECT_PROJECAO_ENDIVIDAMENTO`) e pelo resumo do mês
   (`SELECT_RESUMO_ENDIVIDAMENTO`, rodado no fim do mês anterior e na data
   base). Créditos de consórcio e Dívida Líquida no rodapé. Botão **Gerar
   PDF**: `imprimir_pdf` abre a impressão do navegador só do Endividamento
-  Bancário (sem o resumo), tema claro, A4 paisagem — sem biblioteca de PDF na
+  Bancário (sem o resumo), tema claro, A4 paisagem numa página (`CSS_IMPRESSAO`
+  reduz espaços e redefine as larguras das colunas só na impressão) — sem biblioteca de PDF na
   imagem; o documento vai em base64 porque o DOMPurify do `st.html` descarta
   `<script>` com `<` no texto. Valores em R$ Mi
   sem arredondar nas queries: totais e resumo somam o valor exato e arredondam
@@ -147,7 +148,7 @@ views (Streamlit) → services → repositories/queries → PostgreSQL (schema f
 - Consórcio (`views/consorcio.py`, UC16) e Outros Pagamentos
   (`views/outros_pagamentos.py`, UC17) — importação dos CSVs pago/a pagar por
   banco e consorciado e créditos por competência; parcelas manuais de Compra
-  Santo Anjo e Tributário com baixa e estorno (DA14,
+  Santo Anjo, Compra JBL e Tributário com baixa e estorno (DA14,
   `database/consorcio_outros_pagamentos.sql`).
 - Painel > Indicadores — `views/indicadores.py` + `services/indicadores.py`
   (UC15, RN27): compara dois anos, Data X × Data Y (filtros por ano; padrão

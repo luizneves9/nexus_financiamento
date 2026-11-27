@@ -207,7 +207,7 @@ def build_html(saldo, saldo_total_grupo, anos, subtotal, rodape, tema, data_base
     # espaço entre os anos e o Sub Total: duas tabelas com as mesmas larguras de coluna, separadas
     # por um espaço com o fundo do sistema (Streamlit)
     html.append("</table>")
-    html.append("<div style='height:16px'></div>")
+    html.append("<div class='espaco-endiv' style='height:16px'></div>")
     html.append(f"<table class='tabela-endiv' style='table-layout:fixed'>{COLUNAS_TABELA}")
 
     # Bloco Sub Total (modalidades + Total Geral): meses somados em todos os anos exibidos, total,
@@ -233,7 +233,7 @@ def build_html(saldo, saldo_total_grupo, anos, subtotal, rodape, tema, data_base
     html.append("</table>")
 
     # Rodapé: créditos de consórcio (competência da data base ou última anterior) e Dívida Líquida
-    html.append("<div style='height:16px'></div>")
+    html.append("<div class='espaco-endiv' style='height:16px'></div>")
     html.append(f"<table class='tabela-endiv' style='table-layout:fixed'>{COLUNAS_TABELA}")
     competencia = f" ({rodape['competencia']:%m/%Y})" if rodape['competencia'] else " (sem lançamento)"
     linhas_rodape = [
@@ -326,17 +326,28 @@ def build_html_resumo(resumo, tema, data_base):
 # ------------------------------------------------------------------
 # PDF (impressão do navegador) --------------------------------------
 # ------------------------------------------------------------------
-# A4 paisagem, fonte ajustada para as 17 colunas preencherem a largura numa página, cores de fundo mantidas na impressão
+# A4 paisagem numa única página: fonte ajustada para as 17 colunas preencherem a largura e espaços reduzidos
+# (margem, altura das linhas, espaço entre os blocos e título); cores de fundo mantidas na impressão
 CSS_IMPRESSAO = """
 <style>
-    @page { size: A4 landscape; margin: 8mm; }
+    @page { size: A4 landscape; margin: 5mm; }
     html, body { margin:0; background:#fff; color:#000; font-family:'Segoe UI', sans-serif; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .tabela-endiv { font-size: 11px; }
-    .tabela-endiv th, .tabela-endiv td { padding: 1px 4px; }
-    .titulo-bar { padding: 5px; }
-    .titulo-bar h2 { font-size: 16px; }
-    .legenda-endiv { font-size: 11px; }
+    .tabela-endiv { font-size: 11.5px; line-height: 1.2; }
+    .tabela-endiv th, .tabela-endiv td { padding: 0 3px; }
+    /* larguras do PDF (Anos, Modalidades, 12 meses, Total Anual, Total Anual, %): Modalidades e Total Anual
+       mais estreitos, sobra para os meses */
+    .tabela-endiv col:nth-child(1) { width: 3.5% !important; }
+    .tabela-endiv col:nth-child(2) { width: 10.5% !important; }
+    .tabela-endiv col:nth-child(n+3):nth-child(-n+14) { width: 5.5% !important; }
+    .tabela-endiv col:nth-child(15) { width: 6.2% !important; }
+    .tabela-endiv col:nth-child(16) { width: 6.6% !important; }
+    .tabela-endiv col:nth-child(17) { width: 7.2% !important; }
+    .titulo-bar { padding: 3px; }
+    .titulo-bar h2 { font-size: 16px; line-height: 1.2; }
+    .espaco-endiv { height: 6px !important; }
+    .legenda-endiv { font-size: 10px; margin-top: 3px; }
+    .legenda-endiv span { width: 11px; height: 11px; }
     tr { break-inside: avoid; page-break-inside: avoid; }
 </style>
 """
@@ -391,7 +402,7 @@ def imprimir_pdf(html_relatorio, titulo):
 # ------------------------------------------------------------------
 
 # cabeçalho padrão da tela (ícone do grupo no menu)
-cabecalho('Endividamento Bancário', 'Projeção dos pagamentos por ano e modalidade (financiamentos, Compra Santo Anjo, consórcios e tributário).', 'bar_chart')
+cabecalho('Endividamento Bancário', 'Projeção dos pagamentos por ano e modalidade (financiamentos, Compra Santo Anjo, Compra JBL, consórcios e tributário).', 'bar_chart')
 
 # filtros (FE = Filtro Endividamento); padrão: data base hoje e vencimentos a partir de 01/01/2026
 if 'fe_data_base' not in st.session_state:
@@ -418,7 +429,7 @@ with st.form('endividamento_filtro'):
 gerar_pdf = st.button('Gerar PDF', icon=':material/picture_as_pdf:',
                       help='Abre a impressão do Endividamento Bancário (sem o resumo do mês): escolha "Salvar como PDF".')
 
-# Buscar dados do banco (financiamentos com a regra do Contas a Pagar; consórcio, Santo Anjo e tributário na data base)
+# Buscar dados do banco (financiamentos com a regra do Contas a Pagar; consórcio, Santo Anjo, JBL e tributário na data base)
 data_base = st.session_state['fe_data_base']
 with st.spinner('Consultando endividamento...'):
     df_raw = listar_projecao_endividamento(

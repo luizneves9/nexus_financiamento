@@ -10,7 +10,7 @@
 
 Exibir o endividamento do grupo em formato de fluxo de caixa (ano × mês, em
 milhões) na posição de uma data base, por modalidade (Financiamentos, Compra
-Santo Anjo, Consórcios e Tributário), com o total pago, o total a pagar, os
+Santo Anjo, Compra JBL, Consórcios e Tributário), com o total pago, o total a pagar, os
 créditos de consórcio, a Dívida Líquida e o resumo da variação do mês.
 
 ## Pre-condicoes
@@ -18,8 +18,8 @@ créditos de consórcio, a Dívida Líquida e o resumo da variação do mês.
 1. O usuário está autenticado (UC12).
 2. A projeção está disponível em `financiamento.projecao_parcelas` (DA08).
 3. Para as demais modalidades: pagamentos e parcelas a pagar de consórcio
-   importados e créditos lançados (UC16); parcelas de Compra Santo Anjo e
-   Tributário lançadas e baixadas (UC17).
+   importados e créditos lançados (UC16); parcelas de Compra Santo Anjo, Compra
+   JBL e Tributário lançadas e baixadas (UC17).
 
 ## Pos-condicoes
 
@@ -34,11 +34,12 @@ resumo do mês.
    partir do mês de** = 01/01/2026 (prefixo `fe_`).
 3. O sistema consulta a posição na data base por modalidade (RN29):
    Financiamentos pela mesma regra do Contas a Pagar (RN24), só com contratos
-   contabilizados até a data base (RN28); Compra Santo Anjo e Tributário pelo
-   vencimento; Consórcios pelo pago importado e pela última competência a
+   contabilizados até a data base (RN28); Compra Santo Anjo, Compra JBL e Tributário
+   pelo vencimento; Consórcios pelo pago importado e pela última competência a
    pagar.
 4. O sistema exibe a tabela: Saldo Acumulado por modalidade, um bloco por ano
-   (uma linha por modalidade, 12 meses, Total Anual e %), um espaço e o bloco
+   (uma linha por modalidade, na ordem Financiamentos, Compra Santo Anjo, Compra
+   JBL, Consórcios e Tributário; 12 meses, Total Anual e %), um espaço e o bloco
    **Sub Total** (uma linha por modalidade e o Total Geral: meses somados em
    todos os anos exibidos, Total, Total pago e Total a pagar).
 5. Abaixo, os créditos de consórcio da competência da data base (ou da última
@@ -70,7 +71,9 @@ Botões Automático, Claro e Escuro; no automático a tabela segue
 2. O sistema abre a janela de impressão do navegador só com o **Endividamento
    Bancário** da data base filtrada (título, Saldo Acumulado, anos, Sub
    Total, créditos, Dívida Líquida e legenda), **sem o resumo do mês**,
-   sempre no tema claro, em A4 paisagem numa página, com as cores mantidas.
+   sempre no tema claro, em A4 paisagem numa página, com as cores mantidas
+   (só na impressão: margem de 5 mm, linhas e espaços entre blocos reduzidos,
+   colunas Modalidades e Total Anual mais estreitas e meses mais largos).
 3. O usuário escolhe **Salvar como PDF**; o nome sugerido é
    `Endividamento Bancário - Data base dd-mm-aaaa`.
 
@@ -95,7 +98,7 @@ A mensagem de erro do banco é exibida (relatório, créditos ou resumo do mês)
 - RN24: Financiamentos com a mesma regra de posição na data base do Contas a
   Pagar.
 - RN28: o contrato entra a partir da data de contabilização (não da emissão).
-- RN29: regras de Compra Santo Anjo, Tributário, Consórcios, créditos e
+- RN29: regras de Compra Santo Anjo, Compra JBL, Tributário, Consórcios, créditos e
   Dívida Líquida.
 - RN30: colunas do resumo do mês; o Saldo Final é igual ao Total a pagar do
   Sub Total.

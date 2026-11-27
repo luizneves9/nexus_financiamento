@@ -5,7 +5,7 @@ from queries.queries_contas_a_pagar import CTE_POSICAO_DATA_BASE
 #   e projetado depois; o mês é marcado como pago só por parcelas liquidadas (antecipações e quitações não marcam);
 #   só entram contratos contabilizados até a data base (data_contabilizacao; o Painel usa a mesma regra e o
 #   Contas a Pagar não filtra);
-# - Compra Santo Anjo / Tributário (outros_pagamentos): no mês do vencimento; baixada até a data base entra pelo
+# - Compra Santo Anjo / Compra JBL / Tributário (outros_pagamentos): no mês do vencimento; baixada até a data base entra pelo
 #   valor pago, as demais (inclusive vencidas sem baixa) como a pagar pelo valor lançado;
 # - Consórcios: pago = consorcio_pago com data de pagamento até a data base (mês do pagamento, coluna Total);
 #   a pagar = parcelas da última competência até o mês da data base, por banco + consorciado, com
@@ -37,8 +37,9 @@ CTE_MOVIMENTOS_ENDIVIDAMENTO = CTE_POSICAO_DATA_BASE + ''',
 		WHERE c.data_contabilizacao <= :data_base   -- contrato já contabilizado na data base
 		UNION ALL
 		SELECT
-			CASE o.modalidade WHEN 'COMPRA_SANTO_ANJO' THEN 2 ELSE 4 END,
-			CASE o.modalidade WHEN 'COMPRA_SANTO_ANJO' THEN 'Compra Santo Anjo' ELSE 'Tributário' END,
+			CASE o.modalidade WHEN 'COMPRA_SANTO_ANJO' THEN 2 WHEN 'COMPRA_JBL' THEN 3 ELSE 5 END,
+			CASE o.modalidade WHEN 'COMPRA_SANTO_ANJO' THEN 'Compra Santo Anjo' WHEN 'COMPRA_JBL' THEN 'Compra JBL'
+				ELSE 'Tributário' END,
 			o.data_vencimento,
 			CASE WHEN o.data_pagamento <= :data_base THEN o.valor_pago ELSE o.valor END,
 			COALESCE(o.data_pagamento <= :data_base, false),
@@ -46,11 +47,11 @@ CTE_MOVIMENTOS_ENDIVIDAMENTO = CTE_POSICAO_DATA_BASE + ''',
 			false, NULL::date
 		FROM financiamento.outros_pagamentos o
 		UNION ALL
-		SELECT 3, 'Consórcios', cp.data_pagamento, cp.valor_total, true, true, false, NULL::date
+		SELECT 4, 'Consórcios', cp.data_pagamento, cp.valor_total, true, true, false, NULL::date
 		FROM financiamento.consorcio_pago cp
 		WHERE cp.data_pagamento <= :data_base
 		UNION ALL
-		SELECT 3, 'Consórcios', ap.data_pagamento, ap.valor_parcela, false, false, false, NULL::date
+		SELECT 4, 'Consórcios', ap.data_pagamento, ap.valor_parcela, false, false, false, NULL::date
 		FROM financiamento.consorcio_a_pagar ap
 		INNER JOIN competencia_consorcio u
 			ON u.banco = ap.banco AND u.nome_consorciado = ap.nome_consorciado AND u.competencia = ap.competencia

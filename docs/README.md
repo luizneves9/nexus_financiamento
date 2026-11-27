@@ -52,7 +52,7 @@ alinhando a documentação ao estado real da aplicação e ao roadmap do projeto
 | UC14 | Detalhe do contrato e anexos | Implementado |
 | UC15 | Painel de indicadores | Implementado (em calibração) |
 | UC16 | Consórcio | Implementado |
-| UC17 | Outros pagamentos (Compra Santo Anjo e Tributário) | Implementado |
+| UC17 | Outros pagamentos (Compra Santo Anjo, Compra JBL e Tributário) | Implementado |
 
 ## Estrutura da documentação
 

@@ -1,4 +1,4 @@
-# Outros pagamentos do Endividamento (Compra Santo Anjo e Tributário): parcelas lançadas manualmente,
+# Outros pagamentos do Endividamento (Compra Santo Anjo, Compra JBL e Tributário): parcelas lançadas manualmente,
 # com baixa (data e valor pago) e estorno que limpa a baixa (database/consorcio_outros_pagamentos.sql).
 
 COLUNAS_OUTROS_PAGAMENTOS = '''

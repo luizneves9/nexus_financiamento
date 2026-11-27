@@ -43,7 +43,7 @@ def editar(linhas, df_original):
 def main():
 
     # cabeçalho padrão da tela (ícone do grupo no menu)
-    cabecalho('Outros Pagamentos', 'Parcelas de Compra Santo Anjo e Tributário lançadas manualmente, com baixa e estorno.',
+    cabecalho('Outros Pagamentos', 'Parcelas de Compra Santo Anjo, Compra JBL e Tributário lançadas manualmente, com baixa e estorno.',
               'request_quote')
 
     # inicializar session_states dos filtros (FOP = Filtro Outros Pagamentos); padrão: vencimentos do ano atual

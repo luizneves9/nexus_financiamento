@@ -244,12 +244,13 @@ data BNDES não devem ser editadas depois. A tela de edição está em BL-032.
 ## DA14 - Modalidades do endividamento fora da projeção
 
 **Status:** Aceita
-**Decisão:** Consórcios e outros pagamentos (Compra Santo Anjo, Tributário)
+**Decisão:** Consórcios e outros pagamentos (Compra Santo Anjo, Compra JBL, Tributário)
 não têm cálculo no Nexus: os consórcios vêm dos CSVs dos bancos (pago pelo
 histórico de pagamentos; a pagar como foto por competência, banco e
 consorciado) e os créditos do fechamento são lançados por competência; Compra
-Santo Anjo e Tributário são parcelas lançadas manualmente com baixa e estorno
-(`database/consorcio_outros_pagamentos.sql`). O Endividamento junta as quatro
+Santo Anjo, Compra JBL e Tributário são parcelas lançadas manualmente com baixa
+e estorno (`database/consorcio_outros_pagamentos.sql`; Compra JBL incluída em
+11/2026). O Endividamento junta as cinco
 modalidades num trecho SQL comum (`CTE_MOVIMENTOS_ENDIVIDAMENTO`), usado pelo
 relatório e pelo resumo do mês.
 **Motivo:** As administradoras de consórcio já calculam reajuste e parcelas;

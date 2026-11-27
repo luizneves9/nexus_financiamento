@@ -15,7 +15,7 @@ from tools.funcoes import transformar_float_em_str
 
 @st.dialog('Incluir outros pagamentos', width='large', dismissible=False)
 def modal_outros_pagamentos_incluir():
-    '''Inclusão de parcelas mensais (Compra Santo Anjo / Tributário) com prévia editável antes de gravar.'''
+    '''Inclusão de parcelas mensais (Compra Santo Anjo / Compra JBL / Tributário) com prévia editável antes de gravar.'''
 
     st.markdown('*Informe o 1º vencimento, o valor e a quantidade: as parcelas são geradas mês a mês (mesmo dia; '
                 'último dia do mês quando o dia não existe). Ajuste valores, vencimentos e marque as já pagas na prévia.*')

@@ -157,7 +157,7 @@ no DDL vigente antes de qualquer integração.
 
 | Campo | Significado |
 | --- | --- |
-| `modalidade` | `COMPRA_SANTO_ANJO` ou `TRIBUTARIO`. |
+| `modalidade` | `COMPRA_SANTO_ANJO`, `COMPRA_JBL` ou `TRIBUTARIO`. |
 | `descricao` | Descrição livre da parcela. |
 | `data_vencimento` / `valor` | Vencimento e valor lançado (> 0); no Endividamento a parcela fica no mês do vencimento. |
 | `data_pagamento` / `valor_pago` | Baixa (os dois juntos; vazios = em aberto). O estorno limpa os dois. |

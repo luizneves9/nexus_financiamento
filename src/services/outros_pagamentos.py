@@ -29,7 +29,7 @@ connect = ConexaoBancoSQL()
 engine = connect.conexao_banco()
 
 # modalidades (rótulo na tela -> valor no banco)
-MODALIDADES = {'Compra Santo Anjo': 'COMPRA_SANTO_ANJO', 'Tributário': 'TRIBUTARIO'}
+MODALIDADES = {'Compra Santo Anjo': 'COMPRA_SANTO_ANJO', 'Compra JBL': 'COMPRA_JBL', 'Tributário': 'TRIBUTARIO'}
 ROTULOS_MODALIDADE = {valor: rotulo for rotulo, valor in MODALIDADES.items()}
 
 ENTIDADE = 'outros_pagamentos'

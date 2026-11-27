@@ -1,5 +1,5 @@
 -- =====================================================================
--- Consórcios e outros pagamentos (Compra Santo Anjo, Tributário)
+-- Consórcios e outros pagamentos (Compra Santo Anjo, Compra JBL, Tributário)
 -- Modalidades do relatório de Endividamento além dos financiamentos.
 -- =====================================================================
 -- Cria tabelas NOVAS; não altera tabelas existentes. Executar uma única vez.
@@ -111,7 +111,7 @@ COMMENT ON COLUMN financiamento.consorcio_credito.credito_parcelas_nao_contempla
 
 
 -- ---------------------------------------------------------------------
--- Outros pagamentos: Compra Santo Anjo e Tributário (lançamento manual)
+-- Outros pagamentos: Compra Santo Anjo, Compra JBL e Tributário (lançamento manual)
 -- ---------------------------------------------------------------------
 CREATE TABLE financiamento.outros_pagamentos (
 	id int4 GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -128,15 +128,21 @@ CREATE TABLE financiamento.outros_pagamentos (
 	usuario_baixa varchar(100) NULL,
 	data_registro_baixa timestamp NULL,
 	CONSTRAINT outros_pagamentos_pkey PRIMARY KEY (id),
-	CONSTRAINT outros_pagamentos_modalidade_ck CHECK (modalidade IN ('COMPRA_SANTO_ANJO', 'TRIBUTARIO')),
+	CONSTRAINT outros_pagamentos_modalidade_ck CHECK (modalidade IN ('COMPRA_SANTO_ANJO', 'COMPRA_JBL', 'TRIBUTARIO')),
 	CONSTRAINT outros_pagamentos_valor_ck CHECK (valor > 0),
 	CONSTRAINT outros_pagamentos_baixa_ck CHECK ((data_pagamento IS NULL) = (valor_pago IS NULL)),
 	CONSTRAINT outros_pagamentos_valor_pago_ck CHECK (valor_pago IS NULL OR valor_pago > 0)
 );
 CREATE INDEX outros_pagamentos_vencimento_idx ON financiamento.outros_pagamentos (modalidade, data_vencimento);
 
-COMMENT ON TABLE financiamento.outros_pagamentos IS 'Parcelas de Compra Santo Anjo e Tributário lançadas manualmente, com baixa (data e valor pago) e estorno (limpa a baixa; histórico no log de auditoria).';
-COMMENT ON COLUMN financiamento.outros_pagamentos.modalidade IS 'COMPRA_SANTO_ANJO / TRIBUTARIO.';
+COMMENT ON TABLE financiamento.outros_pagamentos IS 'Parcelas de Compra Santo Anjo, Compra JBL e Tributário lançadas manualmente, com baixa (data e valor pago) e estorno (limpa a baixa; histórico no log de auditoria).';
+COMMENT ON COLUMN financiamento.outros_pagamentos.modalidade IS 'COMPRA_SANTO_ANJO / COMPRA_JBL / TRIBUTARIO.';
+
+-- Compra JBL incluída em 11/2026 (já executado na produção; a tabela foi criada antes só com as outras duas):
+-- ALTER TABLE financiamento.outros_pagamentos DROP CONSTRAINT outros_pagamentos_modalidade_ck;
+-- ALTER TABLE financiamento.outros_pagamentos ADD CONSTRAINT outros_pagamentos_modalidade_ck
+-- 	CHECK (modalidade IN ('COMPRA_SANTO_ANJO', 'COMPRA_JBL', 'TRIBUTARIO'));
+-- COMMENT ON COLUMN financiamento.outros_pagamentos.modalidade IS 'COMPRA_SANTO_ANJO / COMPRA_JBL / TRIBUTARIO.';
 COMMENT ON COLUMN financiamento.outros_pagamentos.data_pagamento IS 'Data da baixa; NULL = não pago. No Endividamento a parcela fica no mês do vencimento.';
 
 

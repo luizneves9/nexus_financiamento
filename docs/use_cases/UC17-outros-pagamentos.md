@@ -1,4 +1,4 @@
-# UC17 - Outros Pagamentos (Compra Santo Anjo e Tributário)
+# UC17 - Outros Pagamentos (Compra Santo Anjo, Compra JBL e Tributário)
 
 **Status:** Implementado
 **Ator principal:** Usuario responsável pelo setor financeiro
@@ -8,7 +8,8 @@
 
 ## Objetivo
 
-Lançar e acompanhar as parcelas de Compra Santo Anjo e Tributário, que não
+Lançar e acompanhar as parcelas de Compra Santo Anjo, Compra JBL e
+Tributário, que não
 têm projeção calculada, para compor essas modalidades no Endividamento
 (UC10).
 
@@ -27,7 +28,8 @@ têm projeção calculada, para compor essas modalidades no Endividamento
 2. O sistema aplica os filtros padrão (prefixo `fop_`): Modalidade = Todas,
    vencimento no ano atual e Situação = Todas, e lista as parcelas com o
    resumo (parcelas, lançado, pago e em aberto).
-3. O usuário aciona **Incluir**, escolhe a modalidade, a descrição, o 1º
+3. O usuário aciona **Incluir**, escolhe a modalidade (Compra Santo Anjo,
+   Compra JBL ou Tributário), a descrição, o 1º
    vencimento, o valor da parcela e a quantidade de parcelas.
 4. O sistema gera a prévia das parcelas mensais (mesmo dia; último dia do mês
    quando o dia não existe), que o usuário pode ajustar, inclusive marcando

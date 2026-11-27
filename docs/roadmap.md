@@ -20,14 +20,14 @@ está no [Registro de Status e Pendências](requirements/status-register.md).
 - Login pelo cadastro único do Sistema Nexus (`nexus.usuarios`), com acesso
   ao módulo administrado no portal (UC12).
 - Relatório de endividamento com fluxo de caixa (Relatórios > Endividamento)
-  na posição da data base, com Financiamentos, Compra Santo Anjo, Consórcios e
-  Tributário, créditos de consórcio, Dívida Líquida, resumo do mês (variação)
+  na posição da data base, com Financiamentos, Compra Santo Anjo, Compra JBL,
+  Consórcios e Tributário, créditos de consórcio, Dívida Líquida, resumo do mês (variação)
   e tema automático/manual, PDF pela impressão do navegador, ainda sem
   exportação em Excel e em calibração (selo BETA).
 - Consórcio (Operacional > Consórcio, UC16): importação dos CSVs pago e a
   pagar e créditos do fechamento.
 - Outros pagamentos (Operacional > Outros Pagamentos, UC17): parcelas de
-  Compra Santo Anjo e Tributário com baixa e estorno.
+  Compra Santo Anjo, Compra JBL e Tributário com baixa e estorno.
 - Data de contabilização do contrato (RN28), que define a entrada no
   Endividamento e no Painel sem afetar a projeção.
 - Exclusão física de contratos.

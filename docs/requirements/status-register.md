@@ -49,13 +49,13 @@ com este registro.
 | UC07 | Liquidação de parcelas | Implementado | Tela Liquidação: liquidação manual (ajuste gravado) e estorno, com log; parcela liquidada imutável. | Perfis para liquidar/estornar (BL-005). |
 | UC08 | Atualização da Selic | Implementado | Importação sob demanda da série do BNDES (só datas novas), com recálculo e log; tabela recarregada da fonte oficial em 16/10/2026. | Agendar a importação e confirmar acesso do servidor (BL-030). |
 | UC09 | Relatório Contas a Pagar | Implementado | Posição na data base (pago × projetado, Selic da data base), antecipações/quitações, filtros e exportação Excel. | Validar com o financeiro. |
-| UC10 | Relatório de endividamento | Implementado (em calibração) | Fluxo de caixa na posição da data base com Financiamentos, Compra Santo Anjo, Consórcios e Tributário, créditos de consórcio, Dívida Líquida e resumo do mês (variação); contratos pela data de contabilização. Conferido com a planilha de 08/2026 (diferença só nos contratos em que a planilha calcula a menor). | Validar com o financeiro (BL-033); exportação em Excel (BL-011; PDF entregue). |
+| UC10 | Relatório de endividamento | Implementado (em calibração) | Fluxo de caixa na posição da data base com Financiamentos, Compra Santo Anjo, Compra JBL, Consórcios e Tributário, créditos de consórcio, Dívida Líquida e resumo do mês (variação); contratos pela data de contabilização. Conferido com a planilha de 08/2026 (diferença só nos contratos em que a planilha calcula a menor). | Validar com o financeiro (BL-033); exportação em Excel (BL-011; PDF entregue). |
 | UC11 | Consulta de antecipações | Implementado | Aba Antecipação lista todas as antecipações/quitações com filtros no banco e resumo. | Validar com o financeiro. |
 | UC13 | Conciliação com o ERP | Implementado | Importação do CSV do ERP com tabela temporária, prévia por situação, vínculos ERP → Nexus (inclusive grupos com rateio) e liquidação com ajuste. | Antecipações no CSV (BL-028) e tela de vínculos (BL-029). |
 | UC14 | Detalhe do contrato e anexos | Implementado | Detalhe em abas (Dados, Contrato, Ficha Financeira, Histórico) com PDFs no banco, visualização na tela, anexar/baixar/excluir e log; anexos também na inclusão do contrato. | Acrescentar novas abas conforme evolução. |
 | UC15 | Painel de indicadores | Implementado (em calibração) | Painel > Indicadores com saldo devedor, fluxo de pagamentos, juros, contratado e taxa média comparando Data X × Data Y, fluxo mensal e composição por empresa/banco/tipo; contratos pela data de contabilização. | Validar com o financeiro (BL-031). |
 | UC16 | Consórcio | Implementado | Importação dos CSVs pago e a pagar por banco e consorciado, créditos do fechamento por competência, consultas com filtros e log. | Importar pago e a pagar todo mês. |
-| UC17 | Outros pagamentos | Implementado | Lançamento de parcelas de Compra Santo Anjo e Tributário, edição, exclusão, baixa e estorno, com filtros, resumo e log. | Validar com o financeiro. |
+| UC17 | Outros pagamentos | Implementado | Lançamento de parcelas de Compra Santo Anjo, Compra JBL e Tributário, edição, exclusão, baixa e estorno, com filtros, resumo e log. | Validar com o financeiro. |
 | UC12 | Autenticação de usuário | Implementado | Login pelo cadastro único `nexus.usuarios` com acesso ao módulo em `nexus.usuario_modulos` (administrado no portal), primeiro acesso com cadastro de senha (hash scrypt), sessão de 30 min e Sair; eventos registrados no log. Perfis por aba/ação ainda não existem. | Resolver pendências de segurança BL-014 a BL-018. |
 | RF03.1 | Filtros de contratos | Parcial | Empresa, banco, contrato e "Somente sem anexos" (padrão `key=`, BL-020 resolvido). | Definir demais filtros (taxa, período, valor, tipo). |
 | RF08 | Auditoria | Parcial | Log de auditoria grava todas as escritas e eventos de acesso (RF08.1); não há tela de consulta (RF08.2). | Definir a tela de histórico (BL-021). |
@@ -213,15 +213,17 @@ com este registro.
 - **Entregue:**
   - Fluxo de caixa (ano × mês, milhões) na posição da data base, com as
     modalidades Financiamentos (mesma regra do UC09, só contratos
-    contabilizados até a data base, RN28), Compra Santo Anjo, Consórcios e
-    Tributário (RN29); filtros data base e vencimentos a partir do mês
+    contabilizados até a data base, RN28), Compra Santo Anjo, Compra JBL
+    (11/2026), Consórcios e Tributário (RN29); filtros data base e vencimentos a partir do mês
     (01/01/2026), prefixo `fe_`.
   - Saldo Acumulado por modalidade, blocos por ano, meses com parcelas
     liquidadas na cor do cabeçalho, bloco Sub Total (por modalidade e Total
     Geral) com total pago e total a pagar; créditos de consórcio e Dívida
     Líquida; temas automático/claro/escuro.
   - Gerar PDF (11/2026): impressão do navegador só do Endividamento
-    Bancário (sem o resumo do mês), tema claro, A4 paisagem numa página.
+    Bancário (sem o resumo do mês), tema claro, A4 paisagem numa página
+    (11/2026: espaços reduzidos e colunas Modalidades/Total Anual mais
+    estreitas só na impressão, fonte maior).
   - Arredondamento (11/2026): totais e resumo somam o valor exato e
     arredondam em 3 casas só no resultado (Saldo Final = Total a pagar = tela
     Consórcio; a soma das células pode diferir 0,001).
@@ -391,7 +393,8 @@ com este registro.
   lançado, pago e em aberto); **Incluir** uma ou várias parcelas mensais com
   prévia editável (parcela já paga pode entrar com a baixa); **Editar** e
   **Excluir** parcelas em aberto; **Baixar** (data e valor pago) e
-  **Estornar** (RN31); log `OUTRO_PAGAMENTO_*` por parcela.
+  **Estornar** (RN31); log `OUTRO_PAGAMENTO_*` por parcela. Modalidades
+  Compra Santo Anjo, Compra JBL (11/2026) e Tributário.
 - **Pendente:** validação com o financeiro.
 - **Evidência:** `src/views/outros_pagamentos.py`,
   `src/views/components/modal_outros_pagamentos_incluir.py`,
@@ -400,7 +403,7 @@ com este registro.
   `src/queries/queries_outros_pagamentos.py`,
   `database/consorcio_outros_pagamentos.sql`.
 - **Próxima ação:** manter as baixas mensais.
-- **Critério de conclusão:** Compra Santo Anjo e Tributário do Endividamento
+- **Critério de conclusão:** Compra Santo Anjo, Compra JBL e Tributário do Endividamento
   conferidos com a planilha do financeiro.
 
 ### RF08.1 - Log de auditoria

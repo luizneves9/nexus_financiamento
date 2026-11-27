@@ -14,7 +14,7 @@ connect = ConexaoBancoSQL()
 engine = connect.conexao_banco()
 
 def listar_projecao_endividamento(data_base, data_corte=None):
-    '''Endividamento na posição da data base (financiamentos, Compra Santo Anjo, consórcios e tributário),
+    '''Endividamento na posição da data base (financiamentos, Compra Santo Anjo, Compra JBL, consórcios e tributário),
     agrupado por ano, mês e modalidade.'''
 
     df = pd.DataFrame()
@@ -66,7 +66,7 @@ def transformar_dados_para_relatorio(df):
     for coluna in ('valor', 'valor_pago', 'valor_a_pagar'):
         df[coluna] = df[coluna].astype(float)
 
-    # modalidades na ordem do relatório (Financiamentos, Compra Santo Anjo, Consórcios, Tributário)
+    # modalidades na ordem do relatório (Financiamentos, Compra Santo Anjo, Compra JBL, Consórcios, Tributário)
     categorias = df.sort_values('ordem')['categoria'].unique().tolist()
     total_categoria = df.groupby('categoria')['valor'].sum().to_dict()
 

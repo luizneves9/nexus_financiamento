@@ -19,6 +19,10 @@ está no [Registro de Status e Pendências](requirements/status-register.md).
 - Log de auditoria de escritas e eventos de acesso (RF08.1).
 - Login pelo cadastro único do Sistema Nexus (`nexus.usuarios`), com acesso
   ao módulo administrado no portal (UC12).
+- Login único pelo portal Nexus (12/2026): sistema em
+  `https://nexus.viacaogarcia.com.br/financiamento`, entrada pelo cartão do
+  portal, rodapé com Início e Sair (UC12). Falta fechar o acesso direto pela
+  porta 8502 (BL-034).
 - Relatório de endividamento com fluxo de caixa (Relatórios > Endividamento)
   na posição da data base, com Financiamentos, Compra Santo Anjo, Compra JBL,
   Consórcios e Tributário, créditos de consórcio, Dívida Líquida, resumo do mês (variação)

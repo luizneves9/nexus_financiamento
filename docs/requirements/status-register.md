@@ -56,7 +56,7 @@ com este registro.
 | UC15 | Painel de indicadores | Implementado (em calibração) | Painel > Indicadores com saldo devedor, fluxo de pagamentos, juros, contratado e taxa média comparando Data X × Data Y, fluxo mensal e composição por empresa/banco/tipo; contratos pela data de contabilização. | Validar com o financeiro (BL-031). |
 | UC16 | Consórcio | Implementado | Importação dos CSVs pago e a pagar por banco e consorciado, créditos do fechamento por competência, consultas com filtros e log. | Importar pago e a pagar todo mês. |
 | UC17 | Outros pagamentos | Implementado | Lançamento de parcelas de Compra Santo Anjo, Compra JBL e Tributário, edição, exclusão, baixa e estorno, com filtros, resumo e log. | Validar com o financeiro. |
-| UC12 | Autenticação de usuário | Implementado | Login pelo cadastro único `nexus.usuarios` com acesso ao módulo em `nexus.usuario_modulos` (administrado no portal), primeiro acesso com cadastro de senha (hash scrypt), sessão de 30 min e Sair; eventos registrados no log. Perfis por aba/ação ainda não existem. | Resolver pendências de segurança BL-014 a BL-018. |
+| UC12 | Autenticação de usuário | Implementado | Login único pelo portal Nexus (12/2026): o módulo responde em `/financiamento`, lê o cookie `nexus_acesso` do portal, confere o acesso em `nexus.usuario_modulos` e, sem login ou sem permissão, leva ao portal; rodapé com Início e Sair; eventos registrados no log. Perfis por aba/ação ainda não existem. | BL-034 e pendências de segurança BL-014, BL-015 e BL-017. |
 | RF03.1 | Filtros de contratos | Parcial | Empresa, banco, contrato e "Somente sem anexos" (padrão `key=`, BL-020 resolvido). | Definir demais filtros (taxa, período, valor, tipo). |
 | RF08 | Auditoria | Parcial | Log de auditoria grava todas as escritas e eventos de acesso (RF08.1); não há tela de consulta (RF08.2). | Definir a tela de histórico (BL-021). |
 | RF10 | Autenticação e perfis | Parcial | Autenticação implementada (UC12); perfis e permissões por aba/ação não existem. | Definir matriz de perfis e permissões (BL-005). |
@@ -305,38 +305,43 @@ com este registro.
 
 ### UC12 - Autenticação de usuário
 
-- **Status:** Implementado (sem perfis).
-- **Entregue:**
-  - Tela de login (Usuário, Senha, Entrar) antes de qualquer outra tela; sem
-    login, nenhuma aba é registrada na navegação.
-  - Usuários no cadastro único do Sistema Nexus (`nexus.usuarios`), com
-    acesso ao módulo em `nexus.usuario_modulos` (`financiamento`),
-    administrados pela tela Administração do portal; sem acesso, o login é
-    recusado (`LOGIN_FALHA`, motivo `sem_permissao`) e a sessão aberta é
-    encerrada na renovação. Até 11/2026 em `financiamento.usuarios`; troca em
-    `database/usuarios_nexus.sql` (senha copiada, FK do log para
-    `nexus.usuarios` com `NOT VALID`).
-  - Primeiro acesso: senha vazia leva ao cadastro de senha (mínimo 8
-    caracteres + confirmação); grava só o hash `scrypt` (N=2^14, r=8, p=1,
-    salt de 16 bytes).
-  - Erros por notificação genérica, sem revelar se o usuário existe.
-  - Sessão: cookie `nexus_sessao` assinado (HMAC-SHA256, `AUTH_SECRET`),
-    válido por 30 min após o último uso; a restauração confere no banco se o
-    usuário continua ativo e com senha; conferência repetida a cada
-    renovação (no máximo a cada 5 min).
-  - **Sair** registra o logout, apaga o cookie e recarrega a página
-    (zerando filtros e estado).
-  - Eventos `LOGIN`, `LOGIN_FALHA` (com motivo), `CADASTRO_SENHA`, `LOGOUT`
-    e `SESSAO_ENCERRADA` registrados no log de auditoria.
-- **Pendente:** perfis e permissões (RF10.4) e pendências de segurança
-  BL-014 a BL-018.
-- **Evidência:** `src/main.py`, `src/views/login.py`,
-  `src/services/login.py`, `src/queries/queries_login.py`,
-  `src/repositories/login.py`, `src/config/settings.py`,
-  `database/usuarios_nexus.sql` e `database/usuarios.sql`.
-- **Próxima ação:** BL-014 (remover `.env` do Git e rotacionar segredos).
+- **Status:** Implementado — login único pelo portal Nexus (12/2026), sem
+  perfis.
+- **Entregue (12/2026, login único):**
+  - Sistema publicado em `https://nexus.viacaogarcia.com.br/financiamento`
+    (`baseUrlPath = "financiamento"` em `.streamlit/config.toml`; regra do
+    proxy feita pelo TI); aberto pelo cartão do portal.
+  - Sem tela de login própria: lê o cookie `nexus_acesso` do portal (mesmo
+    nome, formato e `AUTH_SECRET`), confere no banco se o usuário está ativo,
+    com senha e com acesso ao módulo (`nexus.usuario_modulos`,
+    `financiamento`) e registra `LOGIN` (`origem: cookie`).
+  - Sem login, com o login vencido, sem permissão ou com o banco
+    indisponível: leva o navegador ao portal (`PORTAL_URL`, padrão `/`), sem
+    apagar o cookie (sem permissão, o cartão aparece "Sem permissão" no
+    portal).
+  - Rodapé da barra lateral com **Início** (volta ao portal, ainda logado) e
+    **Sair** (registra `LOGOUT`, apaga o `nexus_acesso` e leva ao portal:
+    encerra o login em todos os módulos), lado a lado no padrão do Extrato.
+  - Sessão: renovação do cookie a cada 5 min (30 min deslizantes), com nova
+    conferência no banco; usuário bloqueado, sem acesso ou com senha
+    resetada: `SESSAO_ENCERRADA` e volta ao portal.
+  - Primeiro acesso, cadastro de senha e falhas de login ficam no portal
+    (log `nexus.log_auditoria`); o código do login próprio foi removido.
+- **Histórico:** até 11/2026 em `financiamento.usuarios`; em 11/2026 login
+  próprio pelo `nexus.usuarios` (`database/usuarios_nexus.sql`: senha
+  copiada, FK do log para `nexus.usuarios` com `NOT VALID`), com cookie
+  `nexus_sessao` e porta 8502.
+- **Pendente:** perfis e permissões (RF10.4), pendências de segurança
+  BL-014, BL-015 e BL-017, e o fechamento do acesso direto (BL-034).
+- **Evidência:** `.streamlit/config.toml`, `src/main.py`,
+  `src/views/login.py`, `src/services/login.py`,
+  `src/queries/queries_login.py`, `src/repositories/login.py`,
+  `src/config/settings.py`, `database/usuarios_nexus.sql` e
+  `database/usuarios.sql`.
+- **Próxima ação:** BL-034 (redirecionamento do endereço antigo e remoção da
+  porta 8502) e BL-014 (remover `.env` do Git e rotacionar segredos).
 - **Critério de conclusão:** pendências de segurança resolvidas, perfis
-  implementados e acesso validado em produção via HTTPS.
+  implementados e acesso só pelo portal, via HTTPS.
 
 ### UC15 - Painel de indicadores
 
@@ -452,10 +457,10 @@ com este registro.
 | BL-012 | Sincronizar no DDL versionado a trigger `trg_after_insert_antecipacao` (`AFTER INSERT` em `financiamento.antecipacao`, aciona `refresh_views_contratos()`) e as colunas `tipo_lancamento`/`data_compensacao`. | Médio | Acesso ao banco para extrair a definição da trigger | Concluído |
 | BL-013 | Avaliar suporte, em UC06, a contratos de modalidades além de BNDES FINAME SELIC (hoje o cálculo de saldo devedor só atende essa modalidade). | Médio | Definição de regra de cálculo para as demais modalidades | Aberto |
 | BL-014 | **Segurança:** remover `.env` do Git (`git rm --cached` + `.gitignore`), criar `.dockerignore` (hoje `.env` e `.git` vão para a imagem), **trocar a senha do banco** (já está no histórico do repositório remoto) e gerar novo `AUTH_SECRET`. Com o `AUTH_SECRET` exposto, é possível fabricar cookie de login de qualquer usuário. | Crítico | Acesso ao banco e ao servidor Git | Aberto |
-| BL-015 | **Segurança:** garantir HTTPS no proxy (`rede-proxy`) e incluir `Secure` no cookie de sessão; sem HTTPS, senha e cookie trafegam em texto puro. | Alto | Infraestrutura do proxy | Aberto |
-| BL-016 | **Segurança:** limitar tentativas de login (ex.: 5 falhas em 15 min bloqueiam), usando os registros `LOGIN_FALHA` do log. | Alto | — | Aberto |
+| BL-015 | **Segurança:** incluir `Secure` no cookie `nexus_acesso` (junto com o portal). O acesso pelo portal já é HTTPS (12/2026); falta fechar o acesso direto pela porta 8502 (BL-034). | Alto | Portal (mesma alteração) | Parcial |
+| BL-016 | **Segurança:** limitar tentativas de login (ex.: 5 falhas em 15 min bloqueiam). Desde 12/2026 o login é do portal: a pendência passou para o `nexus_portal`. | Alto | — | Transferido ao portal |
 | BL-017 | **Segurança:** invalidar cookies antigos ao trocar senha, bloquear ou clicar em Sair (versão de sessão no token) e definir tempo máximo absoluto de sessão. | Médio | Coluna nova em `usuarios` | Aberto |
-| BL-018 | **Segurança:** avaliar scrypt N=2^15 (135 ms, 32 MiB) com rehash no login; igualar o tempo de resposta do caso "senha não cadastrada"; avaliar bloqueio de senhas óbvias. | Baixo | — | Aberto |
+| BL-018 | **Segurança:** avaliar scrypt N=2^15 (135 ms, 32 MiB) com rehash no login; igualar o tempo de resposta do caso "senha não cadastrada"; avaliar bloqueio de senhas óbvias. Desde 12/2026 o login e o cadastro de senha são do portal: a pendência passou para o `nexus_portal`. | Baixo | — | Transferido ao portal |
 | BL-019 | Sincronizar `database/ddl_financiamento.sql` com as tabelas `usuarios` e `log_auditoria`, a função `log_auditoria_imutavel` e seus triggers, as tabelas de consórcio e outros pagamentos (`consorcio_outros_pagamentos.sql`) e a coluna `contratos.data_contabilizacao` (`data_contabilizacao.sql`) (os objetos da projeção persistida estão em `database/projecao_persistida.sql`). | Médio | Extração do DDL do banco | Aberto |
 | BL-020 | Corrigir os filtros de `views/contracts.py`: usam `value=st.session_state...`, o que descarta a primeira alteração do usuário (mesmo bug corrigido em Projeção de Pagamentos com `key` própria). | Médio | — | Concluído (UC14) |
 | BL-021 | Tela de consulta do histórico de operações (RF08.2) a partir de `log_auditoria`. | Médio | Perfis (acesso restrito) | Aberto |
@@ -469,6 +474,7 @@ com este registro.
 | BL-029 | Tela de cadastro dos vínculos ERP → Nexus (listar, buscar, incluir, remover) fora da importação. | Baixo | — | Aberto |
 | BL-031 | Validar com o financeiro os indicadores do Painel (UC15): definição de saldo devedor (só parcelas a vencer), fluxo de pagamentos e comparação Data X × Data Y. | Médio | Disponibilidade do financeiro | Aberto |
 | BL-030 | Agendar a importação da Selic e confirmar o acesso do servidor de produção a `www.bndes.gov.br`. | Médio | Infraestrutura | Aberto |
+| BL-034 | **Login único (UC12):** confirmar com o TI o redirecionamento (301) do endereço antigo para `https://nexus.viacaogarcia.com.br/financiamento`; algumas semanas depois, retirar `ports: "8502:8502"` do `docker-compose.yml` e desligar o acesso direto (só pelo proxy, com HTTPS). | Médio | TI | Aberto |
 
 ## Regra de atualização
 

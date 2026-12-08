@@ -2,6 +2,10 @@
 # Fundo, texto e menu continuam os padrões claro e escuro. Definido nas duas seções para o usuário
 # continuar trocando o tema em ⋮ > Settings. Só é lido na inicialização do Streamlit.
 
+# Publicado em nexus.viacaogarcia.com.br/financiamento: o proxy repassa o caminho sem removê-lo.
+[server]
+baseUrlPath = "financiamento"
+
 [theme.light]
 primaryColor = "#6366F1"
 

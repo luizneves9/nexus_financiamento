@@ -1,6 +1,6 @@
 import streamlit as st
 from pathlib import Path
-from services.login import usuario_logado, renovar_sessao, sair
+from services.login import usuario_logado, renovar_sessao, sair, ir_para_portal
 from views.login import tela_login
 from views.components.botao_principal import estilo_botao_principal
 
@@ -78,7 +78,27 @@ ESTILO_GERAL = '''
             padding: 0.75rem 1.5rem 1rem;
             border-top: 1px solid rgba(128, 128, 128, 0.25);
         }
-        [data-testid="stSidebarContent"] { padding-bottom: 7rem; }
+        [data-testid="stSidebarContent"] { padding-bottom: 6rem; }
+        /* rodapé no padrão do Extrato (textos clicáveis com ícone): Início e Sair lado a lado, alinhados à esquerda */
+        .st-key-sb_grade {
+            display: grid !important; grid-template-columns: minmax(0, max-content) max-content;
+            column-gap: 1.25rem; justify-content: start; align-items: center !important;
+        }
+        .st-key-sb_grade > * { min-width: 0; width: auto !important; margin: 0 !important; align-self: center !important; }
+        .st-key-sb_grade [data-testid="stButton"] {
+            margin: 0 !important; padding: 0 !important; min-height: 0 !important; min-width: 0;
+        }
+        /* textos clicáveis (sem o recuo e a caixa do botão), alinhados à esquerda */
+        .st-key-sb_grade button {
+            width: auto; max-width: 100%; justify-content: flex-start; padding: 0; margin: 0; min-height: 0;
+            line-height: 1.6;
+        }
+        .st-key-sb_grade button > div { justify-content: flex-start; min-width: 0; }
+        /* mesma fonte, cor e altura de linha; em uma linha só, cortado com "…" se faltar espaço */
+        .st-key-sb_grade button p {
+            margin: 0 !important; padding: 0; font-size: 0.9rem; line-height: 1.6; color: inherit; opacity: 0.85;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+        }
     </style>
 '''
 
@@ -146,11 +166,16 @@ def main():
     st.html(estilo_selo_beta())
     estilo_botao_principal()
 
-    # usuário e Sair fixos no fim do menu lateral
+    # rodapé fixo no fim do menu lateral (CSS em .st-key-sb_grade): Início (volta ao portal, ainda logado) e Sair
     with st.sidebar:
         with st.container(key='sb_rodape'):
-            st.caption(f'Usuário: **{usuario}**')
-            st.button('Sair', use_container_width=True, on_click=sair)
+            with st.container(key='sb_grade'):
+                ir_para_modulos = st.button('Início', key='sb_modulos_botao', type='tertiary',
+                                            icon=':material/apps:')
+                st.button('Sair', key='sb_sair', type='tertiary', icon=':material/logout:', on_click=sair)
+
+    if ir_para_modulos:
+        ir_para_portal()
 
     pages = {
         ':material/dashboard: Painel': [

@@ -53,10 +53,10 @@ representativos, verificando resultado funcional e mensagens.
 | T16 | Filtrar Antecipações | Tabela e resumo refletem os filtros; Pagamento de/até começa no mês atual (validado contra o banco: 19 lançamentos sem filtro). |
 | T30 | Painel de indicadores | Fluxo do período igual ao total considerado de Contas a Pagar (mesmos filtros e data base); ano anterior com período e data base recuados; "sem base" quando o ano anterior é zero; trocar o agrupamento não consulta o banco; cartões e gráficos alinhados. |
 | T29 | Filtros Empresa/Banco por seleção (Contratos, Antecipação, Liquidação, Contas a Pagar, Endividamento) | Opções = cadastros + **Todos**; Todos não filtra; escolha filtra pela razão social exata; filtro mantido ao trocar de aba. |
-| T17 | Login com usuário inexistente, bloqueado ou senha errada | Notificação "Usuário ou senha incorretos." e `LOGIN_FALHA` com o motivo no log. |
-| T18 | Primeiro acesso (senha vazia) | Cadastro de senha exibido; senha curta ou confirmação diferente rejeitadas; banco guarda só `scrypt$...`; `CADASTRO_SENHA` no log. |
-| T19 | Sessão | Fechar e reabrir o navegador em até 30 min entra direto (`LOGIN` com origem cookie); **Sair** recarrega a página no login; usuário bloqueado perde o acesso. |
-| T20 | Cookie adulterado ou expirado | Recusado; login exigido. |
+| T17 | Acesso sem login (aba anônima em `/financiamento`) | Leva ao login do portal; nenhuma tela do Financiamento é exibida. |
+| T18 | Entrada pelo portal | Logado no portal, o cartão Financiamento (ou `/financiamento` direto) abre já logado; `LOGIN` com `origem: cookie` no log. Usuário sem acesso ao módulo volta ao portal, com o cartão "Sem permissão". (Login com senha e primeiro acesso: testes do portal.) |
+| T19 | Sessão, Início e Sair | Fechar e reabrir o navegador em até 30 min entra direto; **Início** volta ao portal logado; **Sair** registra `LOGOUT` e o portal pede login; usuário bloqueado ou sem acesso perde o acesso em até 5 min (`SESSAO_ENCERRADA`). |
+| T20 | Cookie adulterado, expirado ou com `AUTH_SECRET` diferente do portal | Recusado; volta ao portal. |
 | T21 | Log das operações de escrita | Inclusão, exclusão (com cópia do contrato) e antecipação registradas na mesma transação; falhas com `sucesso = false`. |
 | T22 | Imutabilidade do log | UPDATE, DELETE e TRUNCATE em `log_auditoria` bloqueados pelo trigger. |
 | T23 | Recálculo por contrato | Incluir/excluir antecipação recalcula só o contrato (`projecao_controle.motivo_ultimo_calculo`); resultado igual ao cálculo completo. |

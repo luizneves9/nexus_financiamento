@@ -51,11 +51,12 @@ escreva testes de escrita como blocos que se desfazem sozinhos (ex.:
 usuário pode estar em auto-commit e o log/liquidações não podem ser apagados.
 Não altere tabelas pré-existentes sem aprovação explícita.
 
-Autenticação (login, primeiro acesso, sessão de 30 min) e log de auditoria já
-estão implementados; **perfis/permissões ainda não** (ver
-`docs/architecture/decisions.md`, DA04 e DA06). Não trate o estado atual como
-pronto para produção sem resolver as pendências de segurança do backlog
-(`BL-014` a `BL-018` em `docs/requirements/status-register.md`).
+Autenticação (login único pelo portal Nexus, sessão de 30 min) e log de
+auditoria já estão implementados; **perfis/permissões ainda não** (ver
+`docs/architecture/decisions.md`, DA04 e DA06). O sistema está publicado em
+`https://nexus.viacaogarcia.com.br/financiamento` desde 12/2026; pendências
+de segurança no backlog (`BL-014`, `BL-015`, `BL-017` e `BL-034` em
+`docs/requirements/status-register.md`).
 
 ## Comandos
 
@@ -66,18 +67,25 @@ suíte de testes automatizados neste repositório no momento.
 
 Rodar a aplicação localmente (requer Python com as dependências acima
 instaladas e um `.env` com `DB_USER`, `DB_PASS`, `DB_HOST`, `DB_PORT`,
-`DB_NAME` e `AUTH_SECRET` — chave que assina o cookie de login; sem ela o
-login funciona, mas não persiste ao fechar o navegador):
+`DB_NAME` e `AUTH_SECRET` — chave que assina o cookie de login, **a mesma do
+portal**). O login é feito no portal: subir o `K:\nexus_portal` na porta 8500
+e, num terminal novo, o Financiamento na 8502 com `PORTAL_URL` definido só no
+terminal (nunca no `.env`, que vai para o servidor no deploy):
 
-```bash
-streamlit run src/main.py --client.toolbarMode=viewer
+```powershell
+$env:PORTAL_URL = 'http://localhost:8500'
+streamlit run src/main.py --server.port=8502 --client.toolbarMode=viewer
 ```
 
-Rodar sempre a partir da **raiz** do repositório: é de lá que o Streamlit lê
-`.streamlit/config.toml` (cor de destaque índigo da identidade visual), igual
-ao Docker (`WORKDIR /app`). O `config.toml` só é lido na inicialização.
+Entrar no portal e abrir `http://localhost:8502/financiamento` direto (passo
+a passo em `docs/operations/development-guide.md`).
 
-Rodar via Docker (como em produção, porta 8502):
+Rodar sempre a partir da **raiz** do repositório: é de lá que o Streamlit lê
+`.streamlit/config.toml` (cor de destaque índigo da identidade visual e
+`baseUrlPath = "financiamento"`), igual ao Docker (`WORKDIR /app`). O
+`config.toml` só é lido na inicialização.
+
+Rodar via Docker (como em produção, porta 8502, caminho `/financiamento`):
 
 ```bash
 docker compose up --build
@@ -99,8 +107,9 @@ views (Streamlit) → services → repositories/queries → PostgreSQL (schema f
 ```
 
 - `src/main.py` — entrypoint Streamlit. Sem usuário logado, registra só a
-  página de login (`st.navigation(..., position='hidden')`); logado, renova a
-  sessão, mostra usuário/**Sair** na sidebar e define a navegação em quatro
+  página que leva ao login do portal (`st.navigation(..., position='hidden')`);
+  logado, renova a sessão, mostra **Início** e **Sair** no rodapé da sidebar e
+  define a navegação em quatro
   grupos: *Painel* (Indicadores), *Operacional* (Contratos, Antecipação,
   Liquidação, Consórcio, Outros Pagamentos), *Cadastros* (Empresas, Bancos,
   Fornecedor, Selic) e *Relatórios* (Contas a Pagar, Endividamento). A página
@@ -180,16 +189,20 @@ views (Streamlit) → services → repositories/queries → PostgreSQL (schema f
   `incluir_contrato`: widgets opcionais usam outro prefixo. A Data
   Contabilização (`ic_dt_contabilizacao`) começa vazia e recebe a Data Emissão
   antes de o widget ser criado, quando a emissão é informada.
-- Autenticação — `views/login.py` + `services/login.py`: usuários em
-  `nexus.usuarios`, o cadastro único do Sistema Nexus (schema do
-  `K:
-exus_portal`), com acesso ao módulo em `nexus.usuario_modulos`
-  (`modulo = 'financiamento'`; sem acesso, login recusado); usuários e
-  acessos administrados no portal (`database/usuarios_nexus.sql`; a antiga
+- Autenticação (UC12, DA04) — **login único pelo portal** (`K:\nexus_portal`)
+  desde 12/2026; o Financiamento não tem tela de login nem cadastro de senha.
+  `services/login.py` lê o cookie `nexus_acesso` gravado pelo portal (mesmo
+  nome, formato e `AUTH_SECRET`; não trocar sem migrar o portal junto),
+  confere em `nexus.usuarios` e o acesso em `nexus.usuario_modulos`
+  (`modulo = 'financiamento'`) e renova o cookie (30 min deslizantes).
+  `views/login.py` só leva ao portal (`ir_para_portal`, `PORTAL_URL` de
+  `config/settings.py`, padrão `/`): sem login, sem permissão ou após Sair
+  (Sair apaga o cookie e encerra o login em todos os módulos). Rodapé da
+  sidebar: **Início** (volta ao portal, ainda logado) e **Sair**, lado a lado,
+  no padrão do rodapé do Extrato (`.st-key-sb_grade`). Usuários e acessos
+  administrados no portal (`database/usuarios_nexus.sql`; a antiga
   `financiamento.usuarios` fica só para o log antigo — FK do log `NOT VALID`,
-  ids antigos não batem com o `nexus`); primeiro acesso com senha vazia leva ao cadastro
-  de senha; senha guardada só como hash `scrypt`; cookie `nexus_sessao`
-  assinado com HMAC (`AUTH_SECRET`), 30 min deslizantes.
+  ids antigos não batem com o `nexus`).
 - Log de auditoria — `services/log.py` (`registrar_log`,
   `registrar_log_falha` e o catálogo de ações) grava em
   `financiamento.log_auditoria` (somente inserção, ver
@@ -220,7 +233,8 @@ exus_portal`), com acesso ao módulo em `nexus.usuario_modulos`
 - `src/database/connection.py` — `ConexaoBancoSQL` cria a engine SQLAlchemy
   (`postgresql://...`) sob demanda a partir de `ImportacaoENV`.
 - `src/config/settings.py` — `ImportacaoENV` lê `.env` via `python-dotenv`
-  (`DB_USER`, `DB_PASS`, `DB_HOST`, `DB_PORT`, `DB_NAME`).
+  (`DB_USER`, `DB_PASS`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `AUTH_SECRET` e
+  `PORTAL_URL`, este só no teste local).
 - `src/tools/` — utilitários (ex. formatação de valores para exibição).
 
 Padrão observado: cada módulo de `services/` instancia sua própria
@@ -266,7 +280,7 @@ Toda tela que exibe datas ou valores monetários em `st.dataframe`/
   Filtrar e a linha de ações das telas (ex. Novo/Projeção/Quitação/
   Antecipação/Excluir em Contratos; Importar ERP/Liquidar/Estornar em
   Liquidação) ficam como botões normais; o destaque fica no Confirmar dos
-  modais e no Entrar/Cadastrar senha do login.
+  modais.
 - Consultas que podem demorar em `with st.spinner('Consultando ...'):`.
 - Indicadores sim/não em tabelas usam `st.column_config.CheckboxColumn(..., disabled=True)`,
   nunca emoji (padrão do usuário).

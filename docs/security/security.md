@@ -2,12 +2,15 @@
 
 ## Estado atual
 
-- **Autenticação:** implementada (UC12, DA04). Usuários no cadastro único
-  `nexus.usuarios`, com acesso ao módulo em `nexus.usuario_modulos`
-  (administrados pelo portal; sem permissão = login recusado), senha em hash `scrypt` com salt, sessão em cookie
-  assinado por HMAC-SHA256 (`AUTH_SECRET`) válido por 30 minutos
-  deslizantes. Mensagem de erro genérica para não revelar quais usuários
-  existem.
+- **Autenticação:** implementada (UC12, DA04). Desde 12/2026 o login é único,
+  feito no portal Nexus, com acesso por HTTPS em
+  `https://nexus.viacaogarcia.com.br/financiamento`. O Financiamento lê o
+  cookie `nexus_acesso` do portal, assinado por HMAC-SHA256 (`AUTH_SECRET`,
+  o mesmo do portal) e válido por 30 minutos deslizantes, e confere no
+  banco o usuário (`nexus.usuarios`) e o acesso ao módulo
+  (`nexus.usuario_modulos`); sem login ou sem permissão, leva ao portal.
+  Senha em hash `scrypt`, mensagem de erro genérica e primeiro acesso ficam
+  no portal.
 - **Auditoria:** implementada (RF08.1, DA06). Escritas e eventos de acesso
   gravados em `financiamento.log_auditoria`, somente inserção.
 - **Autorização por perfil:** ainda não existe (RF10.4); todo usuário
@@ -59,21 +62,22 @@ backup e aténdimento a solicitacoes aplicaveis da LGPD.
 
 | Gravidade | Risco | Pendência |
 | --- | --- | --- |
-| Crítica | `.env` versionado no Git desde o commit inicial e enviado ao servidor Git (senha do banco no histórico); `AUTH_SECRET` iria no próximo commit; `Dockerfile` copia `.env` e `.git` para a imagem (sem `.dockerignore`). Com o `AUTH_SECRET`, é possível forjar cookie de login de qualquer usuário. | BL-014 |
-| Alta | Sem HTTPS garantido e cookie sem `Secure`: senha e cookie podem trafegar em texto puro. | BL-015 |
-| Alta | Sem limite de tentativas de login (força bruta e carga de CPU/memória do scrypt). | BL-016 |
+| Crítica | `.env` versionado no Git desde o commit inicial e enviado ao servidor Git (senha do banco no histórico e, com o `.env` versionado, também o `AUTH_SECRET`); `Dockerfile` copia `.env` e `.git` para a imagem (sem `.dockerignore`). Com o `AUTH_SECRET` — o mesmo do portal desde 12/2026 —, é possível forjar cookie de login de qualquer usuário no portal e em todos os módulos que usam a chave. | BL-014 |
+| Alta | Cookie sem `Secure`; acesso direto pela porta 8502 (sem HTTPS) ainda aberto até o fechamento do endereço antigo. | BL-015, BL-034 |
 | Média | Cookie copiado continua válido até expirar, mesmo após **Sair**; renovado indefinidamente com uso; volta a valer após reset e novo cadastro de senha. | BL-017 |
 | Média | Cookie legível por JavaScript (sem `HttpOnly`); nenhum ponto de XSS identificado. | — |
-| Média | Primeiro acesso pode ser tomado por quem souber o nome do usuário antes do cadastro da senha; o fluxo revela que o usuário existe. | Mitigação operacional (cadastrar logo após criar) |
 | Média | Usuário `fin` é dono do log e poderia remover o trigger de imutabilidade; sem política de retenção. | BL-022 |
-| Baixa | Diferença de tempo de resposta revela usuário sem senha cadastrada; regra de senha só exige 8 caracteres. | BL-018 |
+| — | Limite de tentativas de login, regra e custo do hash de senha e primeiro acesso: desde 12/2026 são do portal (`nexus_portal`). | BL-016, BL-018 (transferidas) |
 | — | Ausência de perfis: todo usuário autenticado executa todas as ações. | BL-005 |
 | — | Ausência de política formal de backup e restauração. | BL-009 |
 
 ## O que não é brecha (verificado)
 
-- Acessar uma aba pela URL sem login: sem login, só a página de login é
-  registrada.
+- Acessar uma aba pela URL sem login: sem login, só a página que leva ao
+  portal é registrada.
+- Abrir o Financiamento com o login do portal sem ter acesso ao módulo: o
+  acesso em `nexus.usuario_modulos` é conferido na entrada e a cada
+  renovação; sem ele, volta ao portal.
 - Alterar o `session_state`: fica no servidor.
 - Cookie editado ou expirado: recusado pela assinatura/expiração.
 - SQL injection: todas as queries usam parâmetros.

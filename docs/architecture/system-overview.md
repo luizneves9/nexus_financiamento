@@ -19,12 +19,14 @@ graph LR
 ### Aplicação
 
 - `src/main.py`: configura a navegação e inicia o Streamlit; sem usuário
-  autenticado, exibe somente a tela de login (UC12). Aplica também a
-  identidade visual (logo, CSS geral, rodapé do menu; DA07).
+  autenticado, só a página que leva ao login do portal (UC12). Aplica também
+  a identidade visual (logo, CSS geral, rodapé do menu com Início e Sair;
+  DA07).
 - `src/views`: telas e componentes de interação (`views/components/`
   inclui o cabeçalho padrão e o estilo do botão principal).
 - `src/assets`: logos do sistema.
-- `.streamlit/config.toml`: cor de destaque do tema.
+- `.streamlit/config.toml`: cor de destaque do tema e o caminho do sistema
+  (`baseUrlPath = "financiamento"`).
 - `src/services`: regras de orquestração e chamadas de persistência.
 - `src/repositories`: leitura e escrita no banco.
 - `src/queries`: SQL utilizado pela aplicação.
@@ -53,9 +55,18 @@ triggers, cálculos financeiros e matérialized views.
 
 ## Autenticação e auditoria
 
-- Login com usuários do cadastro único `nexus.usuarios` (acesso ao módulo em
-  `nexus.usuario_modulos`, administrados pelo portal), senha em hash
-  `scrypt` e sessão em cookie assinado (DA04, UC12).
+- Login único pelo portal Nexus (12/2026): o sistema é publicado em
+  `https://nexus.viacaogarcia.com.br/financiamento`, no mesmo domínio do
+  portal, e lê o cookie assinado `nexus_acesso` gravado pelo portal (mesmo
+  `AUTH_SECRET`). Usuários do cadastro único `nexus.usuarios`, com acesso ao
+  módulo em `nexus.usuario_modulos`, administrados pelo portal; sem login ou
+  sem permissão, o sistema leva ao portal (DA04, UC12).
+
+```text
+navegador ──HTTPS──► proxy (nexus.viacaogarcia.com.br)
+                        ├─ /               → fin-portal:8500 (login e cartões)
+                        └─ /financiamento  → fin-financiamento:8502
+```
 - Toda escrita e todo evento de acesso gravam em
   `financiamento.log_auditoria`, na mesma transação da operação (DA06).
 

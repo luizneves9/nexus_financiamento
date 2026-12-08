@@ -47,7 +47,7 @@ alinhando a documentação ao estado real da aplicação e ao roadmap do projeto
 | UC09 | Relatório Contas a Pagar | Implementado |
 | UC10 | Relatório de endividamento | Implementado (em calibração) |
 | UC11 | Consulta de antecipações | Implementado |
-| UC12 | Autenticação de usuário | Implementado (perfis planejados) |
+| UC12 | Autenticação de usuário | Implementado — login único pelo portal (perfis planejados) |
 | UC13 | Conciliação com o ERP | Implementado |
 | UC14 | Detalhe do contrato e anexos | Implementado |
 | UC15 | Painel de indicadores | Implementado (em calibração) |
@@ -86,7 +86,8 @@ outros pagamentos por
 a data de contabilização do contrato por
 [database/data_contabilizacao.sql](../database/data_contabilizacao.sql). O
 login usa o cadastro único `nexus.usuarios` do portal desde 11/2026
-([database/usuarios_nexus.sql](../database/usuarios_nexus.sql)).
+([database/usuarios_nexus.sql](../database/usuarios_nexus.sql)) e, desde
+12/2026, é feito no próprio portal (login único, sem mudança no banco; UC12).
 
 Para incluir uma nova funcionalidade, use o [Templaté de Rastreabilidade de
 Nova Funcionalidade](requirements/feature-traceability-templaté.md).

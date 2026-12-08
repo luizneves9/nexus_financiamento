@@ -9,7 +9,7 @@ sistema. Os itens sem implementação atual representam critérios para a versã
 | RNF01 | Arquitetura | A aplicação deve utilizar Streamlit e acessar PostgreSQL por SQLAlchemy. | Atual |
 | RNF02 | Calculo | Cálculos financeiros devem ser executados exclusivamente no banco de dados. | Atual |
 | RNF03 | Configuração | Credenciais do banco devem ser fornecidas por variaveis de ambiente, nunca por código-fonte. | Atual |
-| RNF04 | Segurança | O sistema deve possuir autenticação e perfis de acesso. Senhas armazenadas somente como hash `scrypt` com salt; sessão em cookie assinado (HMAC-SHA256) com a chave `AUTH_SECRET`. | Parcial (autenticação implementada; perfis planejados) |
+| RNF04 | Segurança | O sistema deve possuir autenticação e perfis de acesso. Senhas armazenadas somente como hash `scrypt` com salt; sessão em cookie assinado (HMAC-SHA256) com a chave `AUTH_SECRET`; login único pelo portal Nexus, com acesso por HTTPS em `nexus.viacaogarcia.com.br/financiamento` (12/2026). | Parcial (autenticação implementada; perfis planejados) |
 | RNF05 | Segurança | Segredos não devem ser versionados no Git nem exibidos em logs. | Obrigatorio — **violado**: `.env` versionado desde o commit inicial (ver BL-014) |
 | RNF06 | Integridade | Operacoes de escrita devem utilizar transacoes e respeitar chaves estrangeiras. | Parcialmente implementado |
 | RNF07 | Observabilidade | Falhas de aplicação e banco devem possuir mensagens e logs suficientes para diagnostico. | Parcial |

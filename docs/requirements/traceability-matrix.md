@@ -34,7 +34,7 @@ ver o motivo de cada status, as lacunas e a próxima ação, consulte o
 | RF08.2 | RN12 | A definir | Planejado | Definir tela de histórico (BL-021). |
 | RF09 | RN20 | UC07, UC13 | Implementado | Ajuste gravado na liquidação; autorização por perfil (BL-005). |
 | RF10 | RN11 | Todos os casos protegidos | Parcial | Autenticação entregue; implementar perfis (RF10.4). |
-| RF10.1, RF10.2, RF10.3 | RN11, RN12, RN16, RN17, RN18 | UC12 | Implementado | Pendências de segurança BL-014 a BL-018. |
+| RF10.1, RF10.2, RF10.3 | RN11, RN12, RN16, RN17, RN18 | UC12 | Implementado (login único pelo portal, 12/2026) | BL-034 (endereço antigo e porta 8502) e pendências de segurança BL-014, BL-015 e BL-017. |
 | RF10.4 | RN11 | Todos os casos protegidos | Planejado | Definir matriz de perfis e permissões (BL-005). |
 | RNF01-RNF03 | - | Todos | Atual | Manter padrão arquitetural e configuração segura. |
 | RNF04-RNF05 | RN11, RN17 | Todos | Parcial | Perfis pendentes; remover `.env` do Git e rotacionar segredos (BL-014). |

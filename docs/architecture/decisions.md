@@ -39,7 +39,7 @@ posteriormente; até lá os dados eram carregados manualmente no banco.
 
 ## DA04 - Autenticação própria com sessão em cookie assinado
 
-**Status:** Aceita (autenticação implementada; perfis planejados para a versão 1.0)
+**Status:** Aceita (autenticação implementada; perfis planejados para a versão 1.0). Desde 12/2026 o login é único, pelo portal Nexus (ver "Login único pelo portal" abaixo).
 **Decisão:** A autenticação é feita pela própria aplicação, sem provedor
 externo:
 
@@ -47,7 +47,7 @@ externo:
   repositório `nexus_portal`, banco `fin`), com acesso ao módulo em
   `nexus.usuario_modulos` (`modulo = 'financiamento'`); criados sem senha
   pela tela Administração do portal, e o próprio usuário cadastra a senha no
-  primeiro acesso (a senha vale para o portal e todos os módulos). Até
+  primeiro acesso, no portal (a senha vale para o portal e todos os módulos). Até
   11/2026 os usuários ficavam em `financiamento.usuarios`
   (`database/usuarios.sql`, mantida só para consulta e volta atrás); a FK de
   `log_auditoria.id_usuario` passou a `nexus.usuarios(id)` com `NOT VALID`,
@@ -57,19 +57,33 @@ externo:
   `hashlib.scrypt`, N=2^14, r=8, p=1, salt aleatório de 16 bytes), no formato
   `scrypt$n$r$p$salt$hash` — os parâmetros ficam gravados, permitindo
   aumentá-los depois sem invalidar senhas;
-- sessão mantida por cookie `nexus_sessao` com usuário e expiração assinados
-  por HMAC-SHA256 com a chave `AUTH_SECRET` (variável de ambiente), válido
-  por 30 minutos deslizantes; o cookie é gravado via JavaScript
+- sessão mantida por cookie `nexus_acesso` (até 12/2026, `nexus_sessao`)
+  com usuário e expiração assinados por HMAC-SHA256 com a chave
+  `AUTH_SECRET` (variável de ambiente, a mesma do portal), válido por 30
+  minutos deslizantes; o cookie é gravado via JavaScript
   (`st.html(..., unsafe_allow_javascript=True)`) e lido por
   `st.context.cookies`, pois o Streamlit não grava cookies nativamente;
-- sem login, a navegação registra apenas a página de login.
+- sem login, a navegação registra apenas a página de login, que leva o
+  navegador ao portal.
+
+**Login único pelo portal (12/2026):** o Financiamento responde em
+`https://nexus.viacaogarcia.com.br/financiamento` (`baseUrlPath`), no mesmo
+domínio do portal, e não tem mais tela de login nem cadastro de senha. O
+portal faz o login e grava o cookie `nexus_acesso` em `path=/`; o módulo lê
+esse cookie com o mesmo `AUTH_SECRET`, confere a permissão em
+`nexus.usuario_modulos` e o renova. Sem login ou sem permissão, leva o
+navegador ao portal (`PORTAL_URL`, padrão `/`); **Sair** apaga o cookie e
+encerra o login em todos os módulos. Motivo: um único login e um único
+cadastro de senha para o Sistema Nexus, administrados no portal.
 
 **Motivo:** A imagem base `fin-base:1.0` não traz bibliotecas de hash
 (bcrypt/argon2) nem de cookies, e o controle de usuários é interno e de baixo
 volume.
 **Consequência:** O cookie não pode ser `HttpOnly` (gravado por JS) e um
 cookie copiado vale até expirar; o vazamento do `AUTH_SECRET` permite forjar
-login. Pendências registradas em BL-014 a BL-018. Perfis e permissões
+login no portal e em todos os módulos que usam o mesmo `AUTH_SECRET`.
+Pendências registradas em BL-014 a BL-018 (BL-016 e BL-018 transferidas ao
+portal). Perfis e permissões
 (RF10.4) continuam planejados para a versão 1.0.
 
 ## DA06 - Log de auditoria no banco, na mesma transação e somente inserção
@@ -89,7 +103,8 @@ em `financiamento.log_auditoria` por `services/log.py`:
 - senha, hash, token e segredos nunca vão para o log.
 
 Ações do catálogo: `LOGIN`, `LOGIN_FALHA`, `LOGOUT`, `SESSAO_ENCERRADA`,
-`CADASTRO_SENHA`, `CONTRATO_INCLUIR`, `CONTRATO_EXCLUIR`,
+`CADASTRO_SENHA` (`LOGIN_FALHA` e `CADASTRO_SENHA` só até 12/2026: depois
+do login único vão para o log do portal), `CONTRATO_INCLUIR`, `CONTRATO_EXCLUIR`,
 `ANTECIPACAO_INCLUIR`, `QUITACAO_INCLUIR`, `ANTECIPACAO_EXCLUIR`,
 `LIQUIDACAO_INCLUIR`, `LIQUIDACAO_ESTORNAR`, `CONCILIACAO_ERP` (um registro
 por lote), `VINCULO_ERP_INCLUIR`, `VINCULO_ERP_EXCLUIR`, `SELIC_IMPORTAR`, `ANEXO_INCLUIR`, `ANEXO_EXCLUIR`,

@@ -31,8 +31,8 @@
 - Identidade visual (DA07): toda tela começa com
   `cabecalho('Título', 'Subtítulo.', 'icone_do_grupo')`
   (`views/components/cabecalho.py`), sem `<h2>` em HTML nem `st.title`;
-  `type='primary'` só na ação principal (Entrar/Cadastrar senha e Confirmar
-  dos modais), sem estilizar botão por botão; consultas demoradas em
+  `type='primary'` só na ação principal (Confirmar dos modais), sem
+  estilizar botão por botão; consultas demoradas em
   `st.spinner('Consultando ...')` e resultado vazio em `st.warning(...)`.
 
 ## Execução local
@@ -43,6 +43,32 @@ Rodar a partir da **raiz** do repositório (é de lá que o Streamlit lê
 ```bash
 streamlit run src/main.py --client.toolbarMode=viewer
 ```
+
+O login é feito no portal (UC12), então o teste local precisa do portal
+(`K:\nexus_portal`) rodando junto, com o **mesmo `AUTH_SECRET`** nos dois
+`.env`:
+
+1. Portal: na raiz do `nexus_portal`,
+   `streamlit run src/main.py --server.port=8500 --client.toolbarMode=viewer`.
+2. Financiamento: num terminal **novo**, definir o portal local só nesse
+   terminal e subir na porta 8502:
+   ```powershell
+   $env:PORTAL_URL = 'http://localhost:8500'
+   streamlit run src/main.py --server.port=8502 --client.toolbarMode=viewer
+   ```
+   Não colocar `PORTAL_URL` no `.env`: o arquivo vai para o servidor no
+   deploy, e a produção passaria a mandar os usuários para o `localhost`.
+3. Entrar no portal (`http://localhost:8500`) e abrir
+   `http://localhost:8502/financiamento` direto. Os cookies valem para todas
+   as portas do `localhost`, então o login do portal é aceito. O cartão do
+   portal não abre o Financiamento localmente (ele aponta para
+   `/financiamento` na porta do portal); na produção, o proxy faz isso.
+
+Com `"python.terminal.useEnvFile": true` (`.vscode/settings.json`), o VS
+Code copia o `.env` para o terminal **quando o terminal é aberto**, e o
+`load_dotenv()` não substitui uma variável que já existe. Depois de trocar o
+`AUTH_SECRET` no `.env`, fechar o terminal e abrir outro; senão o sistema
+continua com a chave antiga e devolve o usuário ao portal.
 
 ## Fluxo de alteração
 
